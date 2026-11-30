@@ -1,6 +1,6 @@
-import 'package:turismo/screens/login.dart';
-import 'package:turismo/screens/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:turismo/services/auth_service.dart';
+import 'package:turismo/screens/login.dart';
 
 class Signin extends StatefulWidget {
   const Signin({super.key});
@@ -13,14 +13,6 @@ class _SigninState extends State<Signin> {
   final _email = TextEditingController();
   final _senha = TextEditingController();
   final _nome = TextEditingController();
-  final _tel = TextEditingController();
-
-  void _signin() {
-    print(_email.text);
-    print(_senha.text);
-    print(_nome.text);
-    print(_tel.text);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +20,7 @@ class _SigninState extends State<Signin> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('image/Fundo.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
+        color: const Color(0xFFF5F5F5),
         child: SingleChildScrollView(
           padding: EdgeInsets.all(16),
           child: Form(
@@ -47,21 +34,6 @@ class _SigninState extends State<Signin> {
                   decoration: InputDecoration(
                     prefixIcon: Icon(Icons.person),
                     labelText: "Nome",
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 8),
-                TextFormField(
-                  controller: _tel,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.phone),
-                    labelText: "Telefone",
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -105,13 +77,39 @@ class _SigninState extends State<Signin> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () {
-                      _signin();
-                      Navigator.of(context).pushReplacement(
-                        MaterialPageRoute(
-                          builder: (context) => HomeScreen(),
-                        ),
+                    onPressed: () async {
+                      if (_nome.text.isEmpty ||
+                          _email.text.isEmpty ||
+                          _senha.text.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Preencha todos os campos!"),
+                          ),
+                        );
+                        return;
+                      }
+
+                      final cadastrado = await AuthService().cadastrar(
+                        _nome.text,
+                        _email.text,
+                        _senha.text,
                       );
+
+                      if (!context.mounted) return;
+
+                      if (cadastrado) {
+                        Navigator.of(context).pushReplacement(
+                          MaterialPageRoute(
+                            builder: (context) => const Login(),
+                          ),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Não foi possível criar a conta!"),
+                          ),
+                        );
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color.fromARGB(255, 58, 183, 58),
@@ -139,7 +137,7 @@ class _SigninState extends State<Signin> {
                   children: [
                     Text(
                       "Já tem uma conta??",
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(color: Colors.black),
                     ),
                     TextButton(
                       onPressed: () {

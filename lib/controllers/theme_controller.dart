@@ -18,5 +18,6 @@ class ThemeController extends ChangeNotifier {
     notifyListeners();//Avisa a interface que algo mudou
   }
 
-
+  // Alias para compatibilidade com o nome antigo
+  void trocarTema() => alterarTema();
 }

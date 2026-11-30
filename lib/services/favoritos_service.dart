@@ -1,7 +1,5 @@
-import 'dart:convert';
-import 'package:turismo/models/lugar_model.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 class FavoritosService {
   final String url = 'https://guiaturismo.onrender.com/favoritos';
@@ -25,13 +23,13 @@ class FavoritosService {
     }
   }
 
-  Future<void>desfavoritar(int id, String token) async{
+  Future<void> desfavoritar(int id, String token) async {
     final response = await http.delete(
       Uri.parse('$url/$id'),
       headers: {'Authorization': 'Bearer $token'},
     );
 
-    if (response.statusCode < 200 || response.statusCode >= 300){
+    if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('Erro ao desfavoritar: ${response.statusCode}');
     }
   }

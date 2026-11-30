@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:turismo/controllers/favoritos_controller.dart';
 import 'package:turismo/controllers/lugares_controller.dart';
 import 'package:turismo/controllers/theme_controller.dart';
 import 'package:turismo/controllers/camera_controller.dart';
+import 'package:turismo/controllers/auth_controller.dart';
 import 'package:turismo/screens/tela_camera.dart';
 import 'package:turismo/screens/home_screen.dart';
 import 'package:turismo/screens/login.dart';
@@ -35,6 +35,9 @@ class _SplashScreenState extends State<SplashScreen> {
         ),
         ChangeNotifierProvider<LugaresController>(
           create: (_) => LugaresController(),
+        ),
+        ChangeNotifierProvider<AuthController>(
+          create: (_) => AuthController(),
         ),
       ],
 

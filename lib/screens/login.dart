@@ -1,8 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
+import 'package:turismo/controllers/auth_controller.dart';
 import 'package:turismo/screens/cadastro_screen.dart';
-import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
+import 'package:turismo/screens/tela_camera.dart';
 
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -39,23 +39,12 @@ class _LoginState extends State<Login> {
     });
 
     try {
-      String url = "https://api.liliaborges.com.br/api/";
-
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {
-          'Accept': 'application/json',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          "email": _email.text,
-          "password": _senha.text,
-        }),
-      );
+      final authController = Provider.of<AuthController>(context, listen: false);
+      final loginSuccess = await authController.login(_email.text, _senha.text);
 
       if (!mounted) return;
 
-      if (response.statusCode == 200) {
+      if (loginSuccess) {
         Navigator.pushReplacementNamed(context, "/home");
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -83,126 +72,121 @@ class _LoginState extends State<Login> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('image/Fundo.jpg'),
-            fit: BoxFit.cover,
-          ),
-        ),
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
-          child: Form(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  "Boas Vindas ao Turismo de CopaCabana",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                  ),
+      backgroundColor: theme.colorScheme.surface,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Card(
+                elevation: 3,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
                 ),
-
-                SizedBox(height: 16),
-
-                TextFormField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.person),
-                    labelText: "Email",
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 8),
-
-                TextFormField(
-                  controller: _senha,
-                  keyboardType: TextInputType.text,
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(Icons.lock),
-                    labelText: "Senha",
-                    filled: true,
-                    fillColor: Colors.white,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: 16),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _carregando ? null : verificarLogin,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          const Color.fromARGB(255, 65, 185, 233),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    child: _carregando
-                        ? CircularProgressIndicator(
-                            color: Colors.white,
-                          )
-                        : const Text(
-                            'Entrar',
-                            style: TextStyle(
-                              color: Color.fromRGBO(255, 255, 255, 1),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Form(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Icon(
+                          Icons.location_on,
+                          size: 52,
+                          color: theme.colorScheme.primary,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          "Boas-vindas ao Guia de Turismo",
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        TextFormField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.person_outline),
+                            labelText: "Email",
+                            border: OutlineInputBorder(),
+                            filled: true,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _senha,
+                          obscureText: true,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.lock_outline),
+                            labelText: "Senha",
+                            border: OutlineInputBorder(),
+                            filled: true,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          onPressed: _carregando ? null : verificarLogin,
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(52),
+                          ),
+                          child: _carregando
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text("Entrar"),
+                        ),
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text("Esqueci minha senha"),
+                        ),
+                        const Divider(),
+                        OutlinedButton.icon(
+                          onPressed: () {},
+                          icon: const Icon(Icons.g_mobiledata, size: 28),
+                          label: const Text("Entrar com Google"),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const TelaCamera(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.camera_alt_outlined),
+                          label: const Text("Abrir câmera"),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text("Novo por aqui?"),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pushReplacement(
+                                  MaterialPageRoute(
+                                    builder: (context) => const Signin(),
+                                  ),
+                                );
+                              },
+                              child: const Text("Crie uma conta"),
                             ),
-                          ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-
-                TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    "Esqueci minha senha",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-
-                Divider(),
-
-                OutlinedButton.icon(
-                  icon: Icon(Icons.g_mobiledata, size: 30),
-                  onPressed: () {},
-                  label: Text("Entrar com Google"),
-                ),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      "Novo por aqui?",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(
-                            builder: (context) => const Signin(),
-                          ),
-                        );
-                      },
-                      child: Text("Crie uma conta"),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         ),

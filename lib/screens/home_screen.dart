@@ -1,16 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:turismo/controllers/auth_controller.dart';
 import 'package:turismo/controllers/theme_controller.dart';
-import 'package:turismo/screens/tela_camera.dart';
-// import 'package:turismo/screens/lugares_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
-  // final VoidCallback alternarTema;
-  // const HomeScreen({super.key, required this.alternarTema});
-  // const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -19,132 +13,123 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Guia de Copacabana"),
+        title: const Text("Guia de Turismo"),
+        centerTitle: true,
         actions: [
-          // NOVO: botão para abrir a câmera
-          IconButton(
-            icon: Icon(Icons.camera_alt),
-            tooltip: 'Abrir câmera',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const TelaCamera(),
-                ),
+          Consumer<ThemeController>(
+            builder: (context, themeController, child) {
+              return IconButton(
+                tooltip: "Alterar tema",
+                onPressed: themeController.alterarTema,
+                icon: Icon(themeController.iconeAtual),
               );
             },
           ),
-
-          Consumer<ThemeController>(
-            builder: (context, ThemeController, child) {
-              return IconButton(
-                onPressed: () => ThemeController.alterarTema(),
-                icon: Icon(ThemeController.iconeAtual),
-              );
+          IconButton(
+            tooltip: "Sair",
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              await context.read<AuthController>().deslogarUsuario();
+              if (!context.mounted) return;
+              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
             },
           ),
         ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Container(
-                  width: double.infinity,
-                  height: 300,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image: AssetImage("image/Home.jpg"),
-                      fit: BoxFit.cover,
-                    ),
-                    borderRadius: BorderRadius.circular(25),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      theme.colorScheme.primary,
+                      theme.colorScheme.primaryContainer,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
+                  borderRadius: BorderRadius.circular(24),
                 ),
-
-                SizedBox(height: 20),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    "Bem-vindo ao Guia de Copacabana",
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
-                ),
-
-                SizedBox(height: 8),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    "Conheça os melhores lugares para visitar, comer e aproveitar Copacabana.",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
-
-                SizedBox(height: 20),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: Text(
-                    "Explore Copacabana",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                ),
-
-                SizedBox(height: 15),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Column(
-                      children: [
-                        Icon(Icons.beach_access, size: 40),
-                        SizedBox(height: 5),
-                        Text("Praias"),
-                      ],
+                    Icon(
+                      Icons.location_on_outlined,
+                      color: theme.colorScheme.onPrimary,
+                      size: 38,
                     ),
-
-                    Column(
-                      children: [
-                        Icon(Icons.location_on, size: 40),
-                        SizedBox(height: 5),
-                        Text("Lugares"),
-                      ],
+                    const SizedBox(height: 16),
+                    Text(
+                      "Bem-vindo ao Guia de Turismo",
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-
-                    Column(
-                      children: [
-                        Icon(Icons.restaurant, size: 40),
-                        SizedBox(height: 5),
-                        Text("Comidas"),
-                      ],
+                    const SizedBox(height: 8),
+                    Text(
+                      "Descubra novos lugares para visitar, comer e aproveitar.",
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onPrimary,
+                      ),
                     ),
                   ],
                 ),
-
-                SizedBox(height: 25),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      debugPrint("Botão clicado");
-                    },
-                    child: Text("Conheça Copacabana"),
-                  ),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                "Explore Copacabana",
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                elevation: 0,
+                color: theme.colorScheme.surfaceContainerHighest,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: ListTile(
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  leading: CircleAvatar(
+                    backgroundColor: theme.colorScheme.primary,
+                    foregroundColor: theme.colorScheme.onPrimary,
+                    child: const Icon(Icons.map_outlined),
+                  ),
+                  title: const Text(
+                    "Mapa e lugares próximos",
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text("Veja o mapa e sua localização atual"),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+                  onTap: () => Navigator.pushNamed(context, 'lugares'),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: FilledButton.icon(
+                  onPressed: () => Navigator.pushNamed(context, 'lugares'),
+                  icon: const Icon(Icons.explore),
+                  label: const Text("Conheça novos lugares"),
+                ),
+              ),
+            ],
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.place),
-        onPressed: () => Navigator.pushNamed(context, 'lugares'),
       ),
     );
   }
